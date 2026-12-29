@@ -202,17 +202,18 @@ h1,h2,h3,p{margin:0}a{color:inherit}svg{display:block}
 #say p{max-width:38ch;margin:16px 0 22px;font-size:clamp(17px,1.4vw,20px)}
 #say small{display:block;margin-top:14px;font-size:15px;color:var(--steel)}
 #say .btn{overflow-wrap:anywhere}
-footer{background:var(--night);padding:26px var(--pad) 96px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;font-size:15px;color:var(--steel)}
+#say .go{display:flex;flex-wrap:wrap;gap:12px}
+#say .line{background:rgba(12,21,34,.35);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--steel)}
+#say .line:hover{background:var(--steel);color:var(--night)}
 </style>
 <section id="talk"><div class="pin">
   <svg id="br" class="fill" aria-hidden="true"></svg>
   <div id="say"><h2>Let’s talk</h2>
     <p>Email me, or read the full portfolio.</p>
-    <a class="btn" href="mailto:jesccccschoolonly@gmail.com">jesccccschoolonly@gmail.com</a>
+    <div class="go"><a class="btn" href="mailto:jesccccschoolonly@gmail.com">jesccccschoolonly@gmail.com</a><a class="btn line" href="https://jessetqy.github.io">Back to the full portfolio</a></div>
     <small>Penang, Malaysia</small></div>
 </div></section>
 </main>
-<footer><span>Teoh Qi Yan Jesse, Penang</span><a href="https://jessetqy.github.io">Back to the full portfolio</a></footer>
 
 <style>#play{position:fixed;z-index:9;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));box-shadow:0 0 0 1px rgba(12,21,34,.25);gap:10px}
 #play::before{content:"";width:0;height:0;border:7px solid transparent;border-left:11px solid var(--felt);border-right:0}#play.on::before{width:11px;height:12px;border:0;background:var(--felt)}
@@ -338,6 +339,12 @@ const wallDraw=(p,now)=>{cx.clearRect(0,0,W,H);const c=clamp(W/13,58,104),nx=Mat
 
 /* ---------- 8. bridge ---------- */
 const play=$('#play'),br=$('#br');let cables=[],cars=[],deckY,bridge={};
+const PAINT = ['#F6F8FB', '#D6364B', '#A9C3E6', '#E8B04A', '#7FB7A3'];
+const MODELS = [
+    { w: 45, wheels: [10.5, 34], body: 'M1 -4V-8C1 -9.6 3 -10 8 -10.6L13.5 -15.6C15 -17 17 -17.6 20 -17.6H25C28 -17.6 30 -16.8 32 -15L37 -10.8C42 -10.2 44.6 -9 44.6 -6.4V-4Z', glass: 'M12.4 -10.8L15.6 -14C16.8 -15.2 18 -15.7 20 -15.7H22V-10.8ZM23.8 -15.7H25C27.2 -15.7 28.8 -15.1 30.4 -13.7L33.8 -10.8H23.8Z' },
+    { w: 41, wheels: [9, 32], body: 'M1 -4V-11C1 -15 3 -19 7 -19H23C26 -19 28 -17.6 30 -15L33.4 -11.2C38.6 -10.6 40.6 -9.4 40.6 -6.4V-4Z', glass: 'M4.6 -11.6L6.4 -16C6.8 -16.8 7.2 -17 8 -17H14.6V-11.6ZM16.4 -17H22.6C24.8 -17 26.2 -16 27.6 -14.2L29.8 -11.6H16.4Z' },
+    { w: 54, wheels: [11, 43], body: 'M1 -4V-21C1 -22.6 2 -23.4 3.6 -23.4H45C49 -23.4 51 -21.6 52 -17L53.6 -9V-4Z', glass: 'M4 -20.4H12V-13H4ZM14 -20.4H22V-13H14ZM24 -20.4H32V-13H24ZM34 -20.4H42V-13H34ZM44 -20.4H46C48 -20.4 49 -19 49.6 -16.4L50.4 -13H44Z' }
+  ];
 const bridgeLayout=()=>{br.replaceChildren();cables=[];cars=[];const ph=W<900,dy=deckY=H*(ph?.8:.76),th=H*(ph?.27:.42),tx=ph?[W*.24,W*.88]:[W*.51,W*.87],reach=Math.min(W*(ph?.31:.175),420),n=ph?7:11,sea=H*(ph?.875:.87);
   const df=mk('defs',{},br),gr=mk('linearGradient',{id:'sea',x1:0,y1:0,x2:0,y2:1},df);mk('stop',{offset:0,'stop-color':'#214c8b'},gr);mk('stop',{offset:1,'stop-color':'#0c1522'},gr);
   // island
@@ -355,14 +362,21 @@ const bridgeLayout=()=>{br.replaceChildren();cables=[];cars=[];const ph=W<900,dy
   tx.forEach((x,q)=>{for(let i=0;i<n;i++)for(const s of[-1,1]){const u=(i+1)/n;cables.push({a:[x,dy-th*(.42+.54*u)],b:[x+s*reach*u,dy],u,s,q,t:null,e:mk('path',{fill:'none',stroke:'#dbe8f8','stroke-width':ph?1.2:1.5},br)})}});
   cables.sort((a,b)=>a.b[0]-b.b[0]);
   bridge.deck=mk('path',{d:`M0 ${dy}H${W}`,stroke:'#0c1522','stroke-width':ph?7:10},br);bridge.edge=mk('path',{d:`M0 ${dy-(ph?3:4)}H${W}`,stroke:'#f6f8fb','stroke-width':2},br);
-  for(let i=0;i<(ph?6:14);i++)cars.push({e:mk('circle',{r:ph?1.8:2.4,cy:dy-(ph?6:8),fill:i%2?'#ff7384':'#fff'},br),v:(i%2?1:-1)*(26+rnd(i)*26),x:rnd(i+7)*W})};
+  // cars: one lane each way, steady speed so they never run into each other
+  const beam=mk('linearGradient',{id:'beam',x1:0,y1:0,x2:1,y2:0},df);mk('stop',{offset:0,'stop-color':'#ffe9a8','stop-opacity':.55},beam);mk('stop',{offset:1,'stop-color':'#ffe9a8','stop-opacity':0},beam);
+  const per=ph?3:6,size=ph?.6:.95;bridge.loop=W+180;
+  for(const dir of[-1,1])for(let k=0;k<per;k++){const id=k*2+(dir>0?1:0),c=MODELS[id%MODELS.length],g=mk('g',{},br);
+    mk('path',{d:`M${c.w-1} -8L${c.w+46} -13V0L${c.w-1} -5Z`,fill:'url(#beam)'},g);mk('path',{d:c.body,fill:PAINT[(id*3+1)%PAINT.length]},g);mk('path',{d:c.glass,fill:'#0c1522'},g);
+    mk('path',{d:`M${c.w-2.6} -9h2.2v2.6h-2.2z`,fill:'#fff3c9'},g);mk('path',{d:'M.8 -9h2v2.8h-2z',fill:'#ff4d61'},g);
+    c.wheels.forEach(x=>{mk('circle',{cx:x,cy:-3.6,r:3.6,fill:'#070c14'},g);mk('circle',{cx:x,cy:-3.6,r:1.5,fill:'#a9c3e6'},g)});
+    cars.push({e:g,dir,s:size*(dir>0?1:.9),y:dy-(ph?4:5)-(dir>0?0:1.5),v:dir*(ph?30:46)*(dir>0?1:.8),x:(k+.55*rnd(id+7))*bridge.loop/per})}};
 const bridgeDraw=(p,now)=>{const a=io(seg(p,.0,.3))*W,ds=`${a} ${W}`;bridge.deck.style.strokeDasharray=bridge.edge.style.strokeDasharray=ds;
   bridge.piers.style.opacity=seg(p,.18,.32);
   bridge.tw.forEach((t,i)=>{const e=out(seg(p,.14+i*.1,.36+i*.1));t.g.setAttribute('transform',`translate(0 ${bridge.sea*(1-e)}) scale(1 ${e})`);t.g.style.opacity=e?1:0});
   cables.forEach(c=>{const e=out(seg(p,.32+c.q*.08+c.u*.22,.46+c.q*.08+c.u*.22));let w=0;if(c.t){const q=(now-c.t)/1000;w=9*Math.exp(-q*2.6)*Math.cos(q*46);if(q>2)c.t=null}
     const x=lerp(c.a[0],c.b[0],e),y=lerp(c.a[1],c.b[1],e),nx=(y-c.a[1]),ny=-(x-c.a[0]),l=Math.hypot(nx,ny)||1;
     c.e.setAttribute('d',`M${c.a}Q${(c.a[0]+x)/2+nx/l*w*2} ${(c.a[1]+y)/2+ny/l*w*2} ${x} ${y}`);c.e.style.opacity=e?1:0});
-  const o=seg(p,.5,.65);cars.forEach(c=>{const x=((c.x+(still?0:now/1000*c.v))%(W+20)+W+20)%(W+20)-10;c.e.setAttribute('cx',x);c.e.style.opacity=o})};
+  const o=seg(p,.5,.65);cars.forEach(c=>{const l=bridge.loop,x=((c.x+(still?0:now/1000*c.v))%l+l)%l-90;c.e.setAttribute('transform',`translate(${x} ${c.y}) scale(${c.dir*c.s} ${c.s})`);c.e.style.opacity=o})};
 const near=(X,Y)=>{let b=null,m=16;for(const c of cables){const [x1,y1]=c.a,[x2,y2]=c.b,t=clamp(((X-x1)*(x2-x1)+(Y-y1)*(y2-y1))/((x2-x1)**2+(y2-y1)**2)),d=Math.hypot(X-x1-t*(x2-x1),Y-y1-t*(y2-y1));if(d<m){m=d;b=c}}return b};
 let last;br.addEventListener('pointermove',e=>{const c=near(e.offsetX,e.offsetY);if(c&&c!==last){c.t=performance.now();if(e.buttons&&ac)note(cables.indexOf(c)/cables.length)}last=c});
 br.addEventListener('click',e=>{const c=near(e.offsetX,e.offsetY);if(c){c.t=performance.now();note(cables.indexOf(c)/cables.length)}});
@@ -382,7 +396,7 @@ play.addEventListener('click',()=>{if(fm)return stop();scrollTo(0,0);ht=0;t0=per
 ['wheel','touchmove'].forEach(e=>addEventListener(e,()=>fm&&stop(),{passive:true}));
 addEventListener('keydown',e=>{if(fm&&/Arrow|Page|Space|Escape/.test(e.code))stop()});
 let rz,lw=0;addEventListener('resize',()=>{if(document.documentElement.clientWidth===lw&&W<700)return;clearTimeout(rz);rz=setTimeout(()=>{lw=document.documentElement.clientWidth;layout()},120)});
-const start=()=>{if(t0!==null)return;lw=document.documentElement.clientWidth;layout();t0=performance.now();requestAnimationFrame(frame)};
+const start=()=>{if(t0!==null)return;lw=document.documentElement.clientWidth;layout();t0=performance.now();if(!still&&!location.hash&&scrollY<10){fm={t:t0,wait:END+1.1};play.classList.add('on');play.textContent='Stop'}requestAnimationFrame(frame)};
 Promise.race([Promise.all([document.fonts.load('600 40px "Public Sans Variable"'),document.fonts.load('500 40px "Public Sans Variable"')]),new Promise(r=>setTimeout(r,1800))]).then(start,start);
 document.fonts.ready.then(()=>t0!==null&&layout());
 }
