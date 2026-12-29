@@ -606,11 +606,26 @@
   .jwall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
   @media (max-width: 900px) { #achievements { padding-bottom: 300px; } }
 
-  #contact { padding-bottom: 0; }
-  .bridge {
-    display: block; width: 100%; height: clamp(300px, 56vh, 480px); margin-top: clamp(1.5rem, 4vw, 3rem);
-    background: linear-gradient(#101A26 0%, #17355F 52%, #2A5DA8 80%, #2A5DA8 100%);
+  /* contact: a frosted glass panel on the bridge, all on one screen */
+  #contact {
+    position: relative; overflow: hidden; padding: 92px 0 0;
+    height: clamp(490px, calc(100vh - 190px), 630px); height: clamp(490px, calc(100svh - 190px), 630px);
+    background: linear-gradient(#101A26 0%, #13263F 30%, #1D437A 64%, #2A5DA8 88%);
   }
+  #contact > .wrap { position: relative; z-index: 1; pointer-events: none; }
+  .glass {
+    pointer-events: auto; padding: clamp(1.4rem, 2.4vw, 1.9rem) clamp(1.35rem, 3vw, 2.4rem) clamp(1.5rem, 2.6vw, 2.1rem);
+    background: rgba(13, 24, 40, 0.5); border: 1px solid rgba(219, 232, 248, 0.2); border-radius: 14px;
+    -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  }
+  .glass .pagehead { margin-bottom: 1.1rem; }
+  .glass .pagehead h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+  #contact .cbox { background: none; border: 0; padding: 0; gap: 1rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  #contact .cline dt { color: rgba(242, 245, 249, 0.76); }
+  .bridge { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  @media (min-width: 761px) { #contact .cbox { grid-template-columns: 1.3fr 0.95fr 1.15fr; } }
+  @media (min-width: 761px) and (max-width: 920px) { #contact .cbox { grid-template-columns: auto auto auto; justify-content: space-between; } #contact .cline dd { font-size: 1rem; } }
+  @media (max-width: 760px) { #contact { height: 620px; padding-top: 78px; } }
 </style>
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && innerHeight >= 520) { document.documentElement.className = 'motion'; }</script>
 <noscript><style>.curtain { display: none; } .rv { opacity: 1 !important; transform: none !important; }</style></noscript>
@@ -1070,6 +1085,7 @@
 <!-- ===================== CONTACT ===================== -->
 <section class="page band" id="contact">
   <div class="wrap">
+    <div class="glass">
     <div class="pagehead">
       <h2>Contact</h2>
     </div>
@@ -1088,6 +1104,7 @@
         <dd><a href="https://www.linkedin.com/in/jessetqy/" target="_blank" rel="noopener">linkedin.com/in/jessetqy</a></dd>
       </div>
     </dl>
+    </div>
 
     
   </div>
@@ -1408,17 +1425,23 @@
 
   /* ---- bridge ---- */
   var br = $('#bridge'), cables = [], cars = [], B = {}, bT = null, bSeen = false;
+  var PAINT = ['#F6F8FB', '#D6364B', '#A9C3E6', '#E8B04A', '#7FB7A3'];
+  var MODELS = [
+    { w: 45, wheels: [10.5, 34], body: 'M1 -4V-8C1 -9.6 3 -10 8 -10.6L13.5 -15.6C15 -17 17 -17.6 20 -17.6H25C28 -17.6 30 -16.8 32 -15L37 -10.8C42 -10.2 44.6 -9 44.6 -6.4V-4Z', glass: 'M12.4 -10.8L15.6 -14C16.8 -15.2 18 -15.7 20 -15.7H22V-10.8ZM23.8 -15.7H25C27.2 -15.7 28.8 -15.1 30.4 -13.7L33.8 -10.8H23.8Z' },
+    { w: 41, wheels: [9, 32], body: 'M1 -4V-11C1 -15 3 -19 7 -19H23C26 -19 28 -17.6 30 -15L33.4 -11.2C38.6 -10.6 40.6 -9.4 40.6 -6.4V-4Z', glass: 'M4.6 -11.6L6.4 -16C6.8 -16.8 7.2 -17 8 -17H14.6V-11.6ZM16.4 -17H22.6C24.8 -17 26.2 -16 27.6 -14.2L29.8 -11.6H16.4Z' },
+    { w: 54, wheels: [11, 43], body: 'M1 -4V-21C1 -22.6 2 -23.4 3.6 -23.4H45C49 -23.4 51 -21.6 52 -17L53.6 -9V-4Z', glass: 'M4 -20.4H12V-13H4ZM14 -20.4H22V-13H14ZM24 -20.4H32V-13H24ZM34 -20.4H42V-13H34ZM44 -20.4H46C48 -20.4 49 -19 49.6 -16.4L50.4 -13H44Z' }
+  ];
   function bridgeLayout() {
     br.textContent = ''; cables = []; cars = [];
     var box = br.getBoundingClientRect(), W = box.width, H = box.height, ph = W < 900, i;
-    var dy = H * 0.68, th = H * 0.56, sea = H * 0.82, tx = ph ? [W * 0.24, W * 0.8] : [W * 0.3, W * 0.7], reach = Math.min(W * (ph ? 0.27 : 0.18), 380), n = ph ? 7 : 11;
+    var dy = H - (ph ? 92 : 112), sea = H - (ph ? 48 : 60), th = dy - (ph ? 42 : 48), U = clamp(H * 0.72, 240, 440), tx = ph ? [W * 0.24, W * 0.8] : [W * 0.3, W * 0.7], reach = Math.min(W * (ph ? 0.27 : 0.19), 400), n = ph ? 7 : 11;
     var gr = mk('linearGradient', { id: 'olsea', x1: 0, y1: 0, x2: 0, y2: 1 }, mk('defs', {}, br));
     mk('stop', { offset: 0, 'stop-color': '#214C8B' }, gr); mk('stop', { offset: 1, 'stop-color': '#101A26' }, gr);
     function hill(b, a, f, c) { var d = 'M0 ' + sea; for (var k = 0; k <= 60; k++) { var u = k / 60; d += 'L' + W * u + ' ' + (sea - b - a * Math.max(0, 0.55 * Math.sin(u * 5 + f) + 0.3 * Math.sin(u * 11 + f * 2) + 0.12 * Math.sin(u * 23 + f))); } mk('path', { d: d + 'L' + W + ' ' + sea + 'Z', fill: c }, br); }
-    hill(H * 0.05, H * 0.2, 1.1, '#1F4680'); hill(H * 0.02, H * 0.11, 3.6, '#183761');
+    hill(U * 0.05, U * 0.2, 1.1, '#1F4680'); hill(U * 0.02, U * 0.11, 3.6, '#183761');
     function rnd(k) { var v = Math.sin(k * 91.7) * 4375.5; return v - Math.floor(v); }
     var m = ph ? 14 : 34, city = '';
-    for (i = 0; i < m; i++) { var hh = H * (0.02 + rnd(i + 40) * 0.07); city += 'M' + W * (0.02 + 0.96 * i / m) + ' ' + sea + 'v' + -hh + 'h' + (8 + rnd(i) * 16) + 'v' + hh + 'z'; }
+    for (i = 0; i < m; i++) { var hh = U * (0.02 + rnd(i + 40) * 0.07); city += 'M' + W * (0.02 + 0.96 * i / m) + ' ' + sea + 'v' + -hh + 'h' + (8 + rnd(i) * 16) + 'v' + hh + 'z'; }
     mk('path', { d: city, fill: '#0F2442' }, br);
     mk('rect', { x: 0, y: sea, width: W, height: H - sea, fill: 'url(#olsea)' }, br);
     var rf = mk('g', { stroke: '#A9C3E6', opacity: 0.55 }, br);
@@ -1436,7 +1459,19 @@
     cables.sort(function (a, b) { return a.b[0] - b.b[0]; });
     B.deck = mk('path', { d: 'M0 ' + dy + 'H' + W, stroke: '#0C1522', 'stroke-width': ph ? 7 : 10 }, br);
     B.edge = mk('path', { d: 'M0 ' + (dy - (ph ? 3 : 4)) + 'H' + W, stroke: '#F6F8FB', 'stroke-width': 2 }, br);
-    for (i = 0; i < (ph ? 6 : 14); i++) { cars.push({ e: mk('circle', { r: ph ? 1.8 : 2.4, cy: dy - (ph ? 6 : 8), fill: i % 2 ? '#FF7384' : '#FFF' }, br), v: (i % 2 ? 1 : -1) * (26 + rnd(i) * 26), x: rnd(i + 7) * W }); }
+    /* cars: one lane each way, steady speed so they never run into each other */
+    var beam = mk('linearGradient', { id: 'olbeam', x1: 0, y1: 0, x2: 1, y2: 0 }, br.querySelector('defs'));
+    mk('stop', { offset: 0, 'stop-color': '#FFE9A8', 'stop-opacity': 0.55 }, beam); mk('stop', { offset: 1, 'stop-color': '#FFE9A8', 'stop-opacity': 0 }, beam);
+    var top = dy - (ph ? 4 : 5), size = ph ? 0.56 : 0.8, per = ph ? 3 : 6;
+    B.loop = W + 160;
+    [-1, 1].forEach(function (dir) { for (var k = 0; k < per; k++) {
+      var id = k * 2 + (dir > 0 ? 1 : 0), m2 = MODELS[id % MODELS.length], g = mk('g', {}, br), s = size * (dir > 0 ? 1 : 0.9);
+      mk('path', { d: 'M' + (m2.w - 1) + ' -8L' + (m2.w + 46) + ' -13V0L' + (m2.w - 1) + ' -5Z', fill: 'url(#olbeam)' }, g);
+      mk('path', { d: m2.body, fill: PAINT[(id * 3 + 1) % PAINT.length] }, g); mk('path', { d: m2.glass, fill: '#0C1522' }, g);
+      mk('path', { d: 'M' + (m2.w - 2.6) + ' -9h2.2v2.6h-2.2z', fill: '#FFF3C9' }, g); mk('path', { d: 'M0.8 -9h2v2.8h-2z', fill: '#FF4D61' }, g);
+      m2.wheels.forEach(function (x) { mk('circle', { cx: x, cy: -3.6, r: 3.6, fill: '#070C14' }, g); mk('circle', { cx: x, cy: -3.6, r: 1.5, fill: '#A9C3E6' }, g); });
+      cars.push({ e: g, dir: dir, s: s, y: top - (dir > 0 ? 0 : 1.5), v: dir * (ph ? 30 : 46) * (dir > 0 ? 1 : 0.8), x: (k + 0.55 * rnd(id + 7)) * B.loop / per });
+    } });
     B.W = W; B.sea = sea;
   }
   function bridgeDraw(p, now) {
@@ -1450,7 +1485,7 @@
       c.e.setAttribute('d', 'M' + c.a + 'Q' + ((c.a[0] + x) / 2 + nx / l * w * 2) + ' ' + ((c.a[1] + y) / 2 + ny / l * w * 2) + ' ' + x + ' ' + y); c.e.style.opacity = e ? 1 : 0;
     });
     var o = seg(p, 0.5, 0.65);
-    cars.forEach(function (c) { var x = ((c.x + (on ? now / 1000 * c.v : 0)) % (W + 20) + W + 20) % (W + 20) - 10; c.e.setAttribute('cx', x); c.e.style.opacity = o; });
+    cars.forEach(function (c) { var x = ((c.x + (on ? now / 1000 * c.v : 0)) % B.loop + B.loop) % B.loop - 80; c.e.setAttribute('transform', 'translate(' + x + ' ' + c.y + ') scale(' + c.dir * c.s + ' ' + c.s + ')'); c.e.style.opacity = o; });
   }
   function near(e) {
     var r = br.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, b = null, m = 16;
@@ -1566,7 +1601,7 @@
     head.classList.toggle('ol-dark', r.bottom > innerHeight * 0.5 && !photo);
     drawLines(); wallFrame();
     b = br.getBoundingClientRect();
-    if (b.top < innerHeight && b.bottom > 0) { if (bT === null && innerHeight - b.top > b.height * 0.4) { bT = now; bSeen = true; } bridgeDraw(bT === null ? 0 : seg(now - bT, 0, 3600), now); }
+    if (b.top < innerHeight && b.bottom > 0) { if (bT === null && innerHeight - b.top > b.height * 0.55) { bT = now; bSeen = true; } bridgeDraw(bT === null ? 0 : seg(now - bT, 0, 3600), now); }
     requestAnimationFrame(frame);
   }
   function start() { if (t0 !== null) { return; } layout(); t0 = performance.now(); requestAnimationFrame(frame); }
