@@ -59,8 +59,8 @@
 
   header {
     position: sticky; top: 0; z-index: 50;
-    background: var(--blue-soft);
-    border-bottom: 1px solid rgba(15, 20, 26, 0.10);
+    background: rgba(246, 248, 251, 0.94);
+    border-bottom: 1px solid var(--line);
   }
   .head-inner {
     max-width: var(--shell); margin: 0 auto;
@@ -626,6 +626,40 @@
   @media (min-width: 761px) { #contact .cbox { grid-template-columns: 1.3fr 0.95fr 1.15fr; } }
   @media (min-width: 761px) and (max-width: 920px) { #contact .cbox { grid-template-columns: auto auto auto; justify-content: space-between; } #contact .cline dd { font-size: 1rem; } }
   @media (max-width: 760px) { #contact { height: 620px; padding-top: 78px; } }
+
+  /* ============ quieter type: no tracked capitals ============ */
+  .kicker, .cols h4, .int .tag, .proj-kind, .spec dt, .cline dt, .brand small, .tchart-sym { text-transform: none; letter-spacing: 0; }
+  .kicker { font-size: 1.05rem !important; font-weight: 600; color: var(--blue) !important; margin-bottom: 0.5rem; }
+  .band .kicker { color: #A9C3E6 !important; }
+  .cols h4 { font-size: 1rem; } .int .tag { font-size: 0.85rem; } .proj-kind { font-size: 0.85rem; } .spec dt, .cline dt { font-size: 0.85rem; padding-top: 0.05rem; }
+  .brand small { font-size: 0.74rem; } .tchart-sym { font-size: 0.8rem; }
+
+  /* ============ the line through the middle ============ */
+  #education > .wrap, #experience > .wrap, #leadership > .wrap { position: relative; }
+  .entry { padding: 2rem 0 2.6rem; }
+  .line-on .entry { border-top-color: transparent; }
+  .snake { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .snake path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .snake .ghost { stroke: var(--line-2); stroke-width: 1.5; }
+  .snake .run { stroke: var(--blue); stroke-width: 3; }
+  .snake circle { fill: var(--paper); stroke: var(--line-2); stroke-width: 2; transition: fill 0.35s ease, stroke 0.35s ease; }
+  .snake circle.on { fill: #D6364B; stroke: #D6364B; }
+  #education.page, #experience.page, #leadership.page { border-top: 0; }
+  #education.page::before, #experience.page::before, #leadership.page::before { display: none; }
+  @media (min-width: 1000px) {
+    .pagehead { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 3rem; align-items: end; }
+    .pagehead .kicker, .pagehead h2 { grid-column: 1; }
+    .pagehead h2 { font-size: clamp(2.4rem, 4vw, 3.3rem); max-width: 17ch; }
+    .pagehead > p:not(.kicker) { grid-column: 2; margin: 0 0 0.5rem; }
+    .glass .pagehead { display: block; } .glass .pagehead h2 { font-size: 2.3rem; }
+    .entry > div:last-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); column-gap: 2.5rem; align-content: start; grid-template-rows: auto 1fr; }
+    .entry h3, .entry .org { grid-column: 1; }
+    .entry ul { grid-column: 2; grid-row: 1 / span 2; padding-top: 0.3rem; }
+    #about > .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 3.5rem; }
+    #about .pagehead { grid-column: 1 / -1; column-gap: 3.5rem; }
+    #about > .wrap > p { grid-column: 1; font-size: 1.06rem; }
+    #about .grid-int { grid-column: 2; grid-row: 2 / span 4; margin: 0; padding: 0; border: 0; grid-template-columns: 1fr 1fr; gap: 1.6rem 1.75rem; align-content: start; }
+  }
 </style>
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && innerHeight >= 520) { document.documentElement.className = 'motion'; }</script>
 <noscript><style>.curtain { display: none; } .rv { opacity: 1 !important; transform: none !important; }</style></noscript>
@@ -677,7 +711,7 @@
       <p>Finance undergraduate at Swinburne University of Technology, based in Penang.</p>
       <div class="cta">
         <a class="btn" href="#projects">Explore my work <span aria-hidden="true">&rarr;</span></a>
-        <a class="quiet" href="intro/">Play the full film</a>
+        <a class="quiet" href="intro/index.html">Play the full film</a>
       </div>
     </div>
   </div>
@@ -710,22 +744,18 @@
   <div class="wrap">
     <div class="quick">
       <a class="qcard" href="#education">
-        <span class="n">01</span>
         <h3>Education</h3>
         <p>Diploma to degree, with work running alongside.</p>
       </a>
       <a class="qcard" href="#experience">
-        <span class="n">02</span>
         <h3>Experience</h3>
         <p>Maxis, DM Solution, Pace Coffee.</p>
       </a>
       <a class="qcard" href="#projects">
-        <span class="n">03</span>
         <h3>Projects</h3>
         <p>An AI-built trading system, a self-discovery tool, a cloud ERP proposal.</p>
       </a>
       <a class="qcard" href="#leadership">
-        <span class="n">04</span>
         <h3>Leadership</h3>
         <p>A student company at school, a university club.</p>
       </a>
@@ -1174,7 +1204,7 @@
   drawProgress();
 
   if (!reduce && 'IntersectionObserver' in window) {
-    var sel = '.pagehead, .entry, .proj, .award, .quick, .int, .cols > div, .cbox, .draft';
+    var sel = '.never';
     var below = Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (el) {
       return el.getBoundingClientRect().top > window.innerHeight * 0.92;
     });
@@ -1391,18 +1421,25 @@
   function wallLayout() {
     var r = Math.min(window.devicePixelRatio || 1, 2); jW = jSec.clientWidth; jH = jSec.clientHeight;
     jw.width = jW * r; jw.height = jH * r; jc.setTransform(r, 0, 0, r, 0, 0); jKey = '';
-    /* where the words are, so no logo lights up behind them */
-    var box = jSec.getBoundingClientRect(), words = [];
+    /* logos only go where there are no words: right of the text, and in the open space above and below */
+    var box = jSec.getBoundingClientRect(), words = [], rows = [], c = clamp(jW / 15, 54, 92), pitch = c * 1.18, y;
+    function shift(e) { var rv = e.closest('.rv'), m = rv && getComputedStyle(rv).transform; return m && m !== 'none' ? new DOMMatrix(m).m42 : 0; }
     Array.prototype.forEach.call(jSec.querySelectorAll('.kicker, h2, .award .y, .award strong, .award span'), function (e) {
-      var rv = e.closest('.rv'), m = rv && getComputedStyle(rv).transform, dy = m && m !== 'none' ? new DOMMatrix(m).m42 : 0, g = document.createRange(); g.selectNodeContents(e);
-      Array.prototype.forEach.call(g.getClientRects(), function (q) { words.push([q.left - box.left, q.top - box.top - dy, q.right - box.left, q.bottom - box.top - dy]); });
+      var dy = shift(e), g = document.createRange(); g.selectNodeContents(e);
+      Array.prototype.forEach.call(g.getClientRects(), function (q) { words.push([q.right - box.left, q.top - box.top - dy, q.bottom - box.top - dy]); });
     });
-    var c = clamp(jW / 15, 54, 92), nx = Math.ceil(jW / c), ny = Math.ceil(jH / (c * 1.18)), s = c * 0.74 / 126, ox = (jW - nx * c) / 2; jCell = [];
-    for (var j = 0; j < ny; j++) { for (var i = 0; i < nx; i++) {
-      var X = ox + i * c, Y = j * c * 1.18 + c * 0.12, x0 = X + c / 2 - 32 * s, x1 = x0 + 56 * s, y1 = Y + 123 * s, gap = 99;
-      words.forEach(function (w) { gap = Math.min(gap, Math.hypot(Math.max(w[0] - x1, x0 - w[2], 0), Math.max(w[1] - y1, Y - w[3], 0))); });
-      jCell.push({ X: X, Y: Y, c: c, s: s, k: lerp(0.09, 1, seg(gap, 3, 26)) });
-    } }
+    /* one row of logos per award, centred between the thin lines */
+    var aw = Array.prototype.map.call(jSec.querySelectorAll('.award'), function (e) { var q = e.getBoundingClientRect(), dy = shift(e); return [q.top - box.top - dy, q.bottom - box.top - dy]; });
+    var first = aw[0][0], end = aw[aw.length - 1][1], n1 = Math.max(1, Math.floor((first - 10) / pitch)), n2 = Math.floor((jH - end - 10) / pitch);
+    for (y = 0; y < n1; y++) { rows.push([first / n1 * (y + 0.5), pitch]); }
+    aw.forEach(function (a) { rows.push([(a[0] + a[1]) / 2, a[1] - a[0]]); });
+    for (y = 0; y < n2; y++) { rows.push([end + (jH - end) / n2 * (y + 0.5), pitch]); }
+    var nx = Math.floor(jW / c), ox = (jW - nx * c) / 2; jCell = [];
+    rows.forEach(function (w) {
+      var s = Math.min(c * 0.74, w[1] - 26) / 126, h = 123 * s, Y = w[0] - 63.5 * s; if (s < 0.2) { return; }
+      var edge = 0; words.forEach(function (q) { if (q[2] > Y - 14 && q[1] < Y + h + 14) { edge = Math.max(edge, q[0] + 44); } });
+      for (var i = 0; i < nx; i++) { var X = ox + i * c; if (X + c / 2 - 32 * s < edge) { continue; } jCell.push({ X: X, Y: Y, c: c, s: s, k: 1 }); }
+    });
   }
   function wallDraw(p, ent) {
     var span = jW + jH * 0.6, wave = lerp(-0.1, 1.15, p) * span;
@@ -1598,7 +1635,7 @@
     var r = reel.getBoundingClientRect(), hh = innerHeight - H, b, photo = false;
     if (scrollY < H) { if (ht < END) { ht = scrollY > H * 0.6 ? END : clamp((now - t0) / 1000, 0, END); openDraw(ht); } else if (hp) { openDraw(END); } }
     if (r.top < innerHeight && r.bottom > 0) { photo = stringDraw(clamp((hh - r.top) / (r.height - H)), now); }
-    head.classList.toggle('ol-dark', r.bottom > innerHeight * 0.5 && !photo);
+    head.classList.toggle('ol-dark', (r.bottom > innerHeight * 0.5 && !photo) || (window.headTone ? window.headTone() : false));
     drawLines(); wallFrame();
     b = br.getBoundingClientRect();
     if (b.top < innerHeight && b.bottom > 0) { if (bT === null && innerHeight - b.top > b.height * 0.55) { bT = now; bSeen = true; } bridgeDraw(bT === null ? 0 : seg(now - bT, 0, 3600), now); }
@@ -1608,6 +1645,47 @@
   Promise.race([Promise.all([document.fonts.load('600 40px "Public Sans"'), document.fonts.load('500 40px "Public Sans"')]), new Promise(function (r) { setTimeout(r, 1500); })]).then(start, start);
   document.fonts.ready.then(function () { if (t0 !== null) { layout(); } });
   var rz, lw = innerWidth; window.addEventListener('resize', function () { if (innerWidth === lw && lw < 700) { return; } clearTimeout(rz); rz = setTimeout(function () { lw = innerWidth; layout(); }, 120); });
+})();
+</script>
+<script>
+/* ---------- the line through Education, Experience and Leadership; top bar matches the section ---------- */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', still = matchMedia('(prefers-reduced-motion: reduce)').matches, snakes = [], side = 1;
+  function mk(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) { e.setAttribute(k, a[k]); } p.appendChild(e); return e; }
+  function build() {
+    snakes.forEach(function (o) { o.svg.remove(); }); snakes = []; side = 1;
+    ['education', 'experience', 'leadership'].forEach(function (id) {
+      var sec = document.getElementById(id), wrap = sec.querySelector('.wrap'), W = wrap.getBoundingClientRect(), cs = getComputedStyle(wrap), pad = parseFloat(cs.paddingLeft), gap = innerWidth < 1000 ? pad * 0.5 : 26, r = innerWidth < 1000 ? 12 : 30;
+      var Lx = pad - gap, Rx = W.width - pad + gap, S = sec.getBoundingClientRect(), top = S.top - W.top, bottom = S.bottom - W.top;
+      if (id === 'leadership') { side = 1; }
+      var ys = Array.prototype.map.call(wrap.querySelectorAll('.entry'), function (e) { return e.getBoundingClientRect().top - W.top; });
+      var x = side > 0 ? Rx : Lx, d = 'M' + x + ' ' + top, map = [[top, 0]], dots = [], svg = mk('svg', { 'class': 'snake', width: W.width, height: 10, 'aria-hidden': 'true' }, wrap), p = mk('path', { 'class': 'ghost' }, svg);
+      function len() { p.setAttribute('d', d); return p.getTotalLength(); }
+      ys.forEach(function (y) {
+        var to = x === Rx ? Lx : Rx, s = to < x ? -1 : 1; d += 'V' + (y - r); map.push([y - r, len()]);
+        var a = d; d += 'Q' + x + ' ' + y + ' ' + (x + s * r) + ' ' + y + 'H' + (to - s * r) + 'Q' + to + ' ' + y + ' ' + to + ' ' + (y + r); map.push([y + Math.max(130, r), len()]);
+        dots.push({ y: y, x: Lx + r + 6, l: 0, s: s }); x = to;
+      });
+      d += 'V' + bottom; map.push([bottom, len()]); side = x === Rx ? 1 : -1;
+      var run = mk('path', { 'class': 'run', d: d }, svg);
+      snakes.push({ svg: svg, sec: sec, wrap: wrap, run: run, map: map, total: len(), dots: dots.map(function (o, i) { var seg0 = map[1 + i * 2][1], seg1 = map[2 + i * 2][1]; return { e: mk('circle', { cx: o.x, cy: o.y, r: 6 }, svg), l: o.s > 0 ? seg0 + r * 1.6 : seg1 - r * 1.6 }; }) });
+    });
+    draw();
+  }
+  function draw() {
+    snakes.forEach(function (o) {
+      var y = still ? 1e6 : innerHeight * 0.72 - o.wrap.getBoundingClientRect().top, m = o.map, l = 0;
+      if (y >= m[m.length - 1][0]) { l = o.total; } else { for (var i = 0; i < m.length - 1; i++) { if (y >= m[i][0]) { l = m[i][1] + (m[i + 1][1] - m[i][1]) * Math.min(1, (y - m[i][0]) / Math.max(1, m[i + 1][0] - m[i][0])); } } }
+      o.run.style.strokeDasharray = l + ' ' + (o.total + 10); o.run.style.opacity = l > 0 ? 1 : 0;
+      o.dots.forEach(function (c) { c.e.classList.toggle('on', l >= c.l); });
+    });
+  }
+  var head = document.querySelector('header'), dark = ['projects', 'achievements', 'contact'].map(function (i) { return document.getElementById(i); });
+  window.addEventListener('scroll', draw, { passive: true });
+  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(build, 150); });
+  document.documentElement.classList.add('line-on'); build(); if (document.fonts && document.fonts.ready) { document.fonts.ready.then(build); } window.addEventListener('load', build);
+  window.headTone = function () { return dark.some(function (e) { var r = e.getBoundingClientRect(); var h = head.offsetHeight + 2; return r.top <= h && r.bottom > h; }); };
+  if (!document.documentElement.classList.contains('motion')) { var tone = function () { head.classList.toggle('ol-dark', window.headTone()); }; window.addEventListener('scroll', tone, { passive: true }); tone(); }
 })();
 </script>
 </body>
