@@ -600,6 +600,12 @@
 
   @media (max-width: 760px) { .proj-kind { white-space: normal; overflow-wrap: anywhere; } }
 
+  /* logo wall behind Achievements: logos next to text stay dark, the rest light up */
+  #achievements { position: relative; overflow: hidden; }
+  #achievements > .wrap { position: relative; z-index: 1; }
+  .jwall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  @media (max-width: 900px) { #achievements { padding-bottom: 300px; } }
+
   #contact { padding-bottom: 0; }
   .bridge {
     display: block; width: 100%; height: clamp(300px, 56vh, 480px); margin-top: clamp(1.5rem, 4vw, 3rem);
@@ -1015,6 +1021,7 @@
 
 <!-- ===================== ACHIEVEMENTS ===================== -->
 <section class="page band band-alt" id="achievements">
+  <canvas class="jwall" id="jwall" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="pagehead">
       <p class="kicker">Achievements &amp; certifications</p>
@@ -1361,6 +1368,44 @@
     });
   }
 
+  /* ---- logo wall: lights up in a wave as you scroll, and under the pointer ---- */
+  var jw = $('#jwall'), jc = jw.getContext('2d'), jSec = $('#achievements'), J = new Path2D('M22 10H54A10 10 0 0 1 64 20V99A17 17 0 1 1 47 82H54');
+  var jW = 0, jH = 0, jx = 0, jy = 0, tx0 = 0, ty0 = 0, glowA = 0, glowT = 0, jKey = '', jCell = [];
+  function wallLayout() {
+    var r = Math.min(window.devicePixelRatio || 1, 2); jW = jSec.clientWidth; jH = jSec.clientHeight;
+    jw.width = jW * r; jw.height = jH * r; jc.setTransform(r, 0, 0, r, 0, 0); jKey = '';
+    /* where the words are, so no logo lights up behind them */
+    var box = jSec.getBoundingClientRect(), words = [];
+    Array.prototype.forEach.call(jSec.querySelectorAll('.kicker, h2, .award .y, .award strong, .award span'), function (e) {
+      var rv = e.closest('.rv'), m = rv && getComputedStyle(rv).transform, dy = m && m !== 'none' ? new DOMMatrix(m).m42 : 0, g = document.createRange(); g.selectNodeContents(e);
+      Array.prototype.forEach.call(g.getClientRects(), function (q) { words.push([q.left - box.left, q.top - box.top - dy, q.right - box.left, q.bottom - box.top - dy]); });
+    });
+    var c = clamp(jW / 15, 54, 92), nx = Math.ceil(jW / c), ny = Math.ceil(jH / (c * 1.18)), s = c * 0.74 / 126, ox = (jW - nx * c) / 2; jCell = [];
+    for (var j = 0; j < ny; j++) { for (var i = 0; i < nx; i++) {
+      var X = ox + i * c, Y = j * c * 1.18 + c * 0.12, x0 = X + c / 2 - 32 * s, x1 = x0 + 56 * s, y1 = Y + 123 * s, gap = 99;
+      words.forEach(function (w) { gap = Math.min(gap, Math.hypot(Math.max(w[0] - x1, x0 - w[2], 0), Math.max(w[1] - y1, Y - w[3], 0))); });
+      jCell.push({ X: X, Y: Y, c: c, s: s, k: lerp(0.09, 1, seg(gap, 3, 26)) });
+    } }
+  }
+  function wallDraw(p, ent) {
+    var span = jW + jH * 0.6, wave = lerp(-0.1, 1.15, p) * span;
+    jc.clearRect(0, 0, jW, jH);
+    jCell.forEach(function (o) {
+      var X = o.X, Y = o.Y, c = o.c, s = o.s, dg = X + Y * 0.6, dr = out(seg(ent, dg / span * 0.6, dg / span * 0.6 + 0.35)); if (!dr) { return; }
+      var a = (dg - wave) / (span * 0.15), b = Math.hypot(X + c / 2 - jx, Y + c / 2 - jy) / (c * 1.7), I = Math.max(Math.exp(-a * a), glowA * Math.exp(-b * b)) * o.k;
+      jc.save(); jc.globalAlpha = Math.max(o.k, 0.3); jc.translate(X + c / 2 - 46 * s, Y); jc.scale(s, s); jc.lineWidth = lerp(1.1 / s, 13, I); jc.setLineDash(dr < 1 ? [320 * dr, 400] : []);
+      jc.strokeStyle = 'rgb(' + Math.round(lerp(64, 246, I)) + ',' + Math.round(lerp(98, 248, I)) + ',' + Math.round(lerp(146, 251, I)) + ')'; jc.stroke(J); jc.restore();
+    });
+  }
+  function wallFrame() {
+    var r = jSec.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { return; }
+    if (Math.abs(r.height - jH) > 1 || Math.abs(r.width - jW) > 1) { wallLayout(); }
+    jx += (tx0 - jx) * 0.18; jy += (ty0 - jy) * 0.18; glowA += (glowT - glowA) * 0.08; if (glowA < 0.004) { glowA = 0; }
+    var p = clamp((innerHeight * 0.75 - r.top) / (r.height + innerHeight * 0.35)), ent = seg(innerHeight - r.top, innerHeight * 0.1, innerHeight * 0.8);
+    var key = [p.toFixed(4), ent.toFixed(3), glowA.toFixed(3), glowA ? Math.round(jx) + ',' + Math.round(jy) : ''].join(); if (key === jKey) { return; }
+    jKey = key; wallDraw(p, ent);
+  }
+
   /* ---- bridge ---- */
   var br = $('#bridge'), cables = [], cars = [], B = {}, bT = null, bSeen = false;
   function bridgeLayout() {
@@ -1414,10 +1459,14 @@
   }
   bridgeLayout();
   if (!on) {
-    bridgeDraw(1, 0);
-    window.addEventListener('resize', function () { bridgeLayout(); bridgeDraw(1, 0); });
+    bridgeDraw(1, 0); wallLayout(); wallDraw(0.72, 1);
+    window.addEventListener('resize', function () { bridgeLayout(); bridgeDraw(1, 0); wallLayout(); wallDraw(0.72, 1); });
     return;
   }
+  jSec.addEventListener('pointermove', function (e) {
+    var r = jSec.getBoundingClientRect(); tx0 = e.clientX - r.left; ty0 = e.clientY - r.top; if (!glowA) { jx = tx0; jy = ty0; } glowT = 1;
+  });
+  jSec.addEventListener('pointerleave', function () { glowT = 0; });
   var lastC = null;
   br.addEventListener('pointermove', function (e) { var c = near(e); if (c && c !== lastC) { c.t = performance.now(); } lastC = c; });
   br.addEventListener('click', function (e) { var c = near(e); if (c) { c.t = performance.now(); note(cables.indexOf(c) / cables.length); } });
@@ -1509,13 +1558,13 @@
   pin.addEventListener('click', function (e) { if (e.target.closest('.hero')) { return; } sp = performance.now(); note(e.clientX / W); });
 
   /* ---- run ---- */
-  function layout() { root.style.setProperty('--hh', head.querySelector('.head-inner').offsetHeight + 1 + 'px'); openLayout(); stringLayout(); bridgeLayout(); openDraw(ht); bridgeDraw(bSeen ? 1 : 0, 0); }
+  function layout() { root.style.setProperty('--hh', head.querySelector('.head-inner').offsetHeight + 1 + 'px'); openLayout(); stringLayout(); bridgeLayout(); wallLayout(); openDraw(ht); bridgeDraw(bSeen ? 1 : 0, 0); }
   function frame(now) {
     var r = reel.getBoundingClientRect(), hh = innerHeight - H, b, photo = false;
     if (scrollY < H) { if (ht < END) { ht = scrollY > H * 0.6 ? END : clamp((now - t0) / 1000, 0, END); openDraw(ht); } else if (hp) { openDraw(END); } }
     if (r.top < innerHeight && r.bottom > 0) { photo = stringDraw(clamp((hh - r.top) / (r.height - H)), now); }
     head.classList.toggle('ol-dark', r.bottom > innerHeight * 0.5 && !photo);
-    drawLines();
+    drawLines(); wallFrame();
     b = br.getBoundingClientRect();
     if (b.top < innerHeight && b.bottom > 0) { if (bT === null && innerHeight - b.top > b.height * 0.4) { bT = now; bSeen = true; } bridgeDraw(bT === null ? 0 : seg(now - bT, 0, 3600), now); }
     requestAnimationFrame(frame);
